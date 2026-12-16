@@ -1,0 +1,140 @@
+# Full Figure 1 Cloud-Native Banking Microservice Mesh & QuMARA Control Plane
+# Run standalone:   docker compose up --build -d
+# With Prometheus:  docker compose -f docker-compose.yml -f docker-compose.observability.yml up --build -d
+
+services:
+  policy-control:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+    environment:
+      SERVICE_ENTRY: auth
+      PORT: "8080"
+      CONTROLLER_KEY: ${CONTROLLER_KEY:-qumara-ctrl-secret}
+      ADMIN_KEY: ${ADMIN_KEY:-qumara-admin-secret}
+    ports:
+      - "8081:8080"
+    networks:
+      - qumara-net
+
+  audit-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+    environment:
+      SERVICE_ENTRY: audit
+      PORT: "8080"
+    networks:
+      - qumara-net
+
+  fraud-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+    environment:
+      SERVICE_ENTRY: fraud
+      PORT: "8080"
+      CONTROL_URL: http://policy-control:8080
+      AUDIT_SERVICE_URL: http://audit-service:8080
+    depends_on:
+      - policy-control
+      - audit-service
+    networks:
+      - qumara-net
+
+  transaction-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+    environment:
+      SERVICE_ENTRY: transaction
+      PORT: "8080"
+      CONTROL_URL: http://policy-control:8080
+      AUDIT_SERVICE_URL: http://audit-service:8080
+    depends_on:
+      - policy-control
+      - audit-service
+    networks:
+      - qumara-net
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+    environment:
+      SERVICE_ENTRY: payment
+      PORT: "8080"
+      CONTROL_URL: http://policy-control:8080
+      FRAUD_SERVICE_URL: http://fraud-service:8080
+      TRANSACTION_SERVICE_URL: http://transaction-service:8080
+    depends_on:
+      - policy-control
+      - fraud-service
+      - transaction-service
+    networks:
+      - qumara-net
+
+  account-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+    environment:
+      SERVICE_ENTRY: account
+      PORT: "8080"
+      CONTROL_URL: http://policy-control:8080
+      TRANSACTION_SERVICE_URL: http://transaction-service:8080
+      PAYMENT_SERVICE_URL: http://payment-service:8080
+    depends_on:
+      - policy-control
+      - transaction-service
+      - payment-service
+    networks:
+      - qumara-net
+
+  customer-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+    environment:
+      SERVICE_ENTRY: customer
+      PORT: "8080"
+      CONTROL_URL: http://policy-control:8080
+      ACCOUNT_SERVICE_URL: http://account-service:8080
+      TRANSACTION_SERVICE_URL: http://transaction-service:8080
+    depends_on:
+      - policy-control
+      - account-service
+      - transaction-service
+    networks:
+      - qumara-net
+
+  auth-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+    environment:
+      SERVICE_ENTRY: gateway
+      PORT: "8080"
+      CONTROL_URL: http://policy-control:8080
+      CUSTOMER_SERVICE_URL: http://customer-service:8080
+      ACCOUNT_SERVICE_URL: http://account-service:8080
+      TRANSACTION_SERVICE_URL: http://transaction-service:8080
+      PAYMENT_SERVICE_URL: http://payment-service:8080
+      FRAUD_SERVICE_URL: http://fraud-service:8080
+      AUDIT_SERVICE_URL: http://audit-service:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - policy-control
+      - customer-service
+      - account-service
+      - transaction-service
+      - payment-service
+      - fraud-service
+      - audit-service
+    networks:
+      - qumara-net
+
+networks:
+  qumara-net:
+    driver: bridge

@@ -1,0 +1,51 @@
+{
+ "Forgery Rate & Policy History": {
+  "norm_importance_mean": 0.36468586949067644,
+  "norm_importance_sd": 0.054948282375095296,
+  "norm_importance_ci95": 0.03930490238034551,
+  "vote_flip_rate_mean": 0.24664444444444444,
+  "vote_flip_rate_sd": 0.07198573543262969
+ },
+ "Operator Intent & Floor": {
+  "norm_importance_mean": 0.354841943721127,
+  "norm_importance_sd": 0.03790696669943925,
+  "norm_importance_ci95": 0.02711512646538633,
+  "vote_flip_rate_mean": 0.31401851851851853,
+  "vote_flip_rate_sd": 0.08360156419799314
+ },
+ "Offered Rate & Queue": {
+  "norm_importance_mean": 0.13276315189729482,
+  "norm_importance_sd": 0.032824652631881966,
+  "norm_importance_ci95": 0.023479710585996898,
+  "vote_flip_rate_mean": 0.07340370370370371,
+  "vote_flip_rate_sd": 0.0503819081738588
+ },
+ "Gateway Latency (p95 & mean)": {
+  "norm_importance_mean": 0.08536236357850382,
+  "norm_importance_sd": 0.027553539703121327,
+  "norm_importance_ci95": 0.019709245520566278,
+  "vote_flip_rate_mean": 0.03131851851851852,
+  "vote_flip_rate_sd": 0.02210133925283229
+ },
+ "Gateway & Service CPU": {
+  "norm_importance_mean": 0.05769491272289693,
+  "norm_importance_sd": 0.016397207760296868,
+  "norm_importance_ci95": 0.011729040881190863,
+  "vote_flip_rate_mean": 0.022237037037037038,
+  "vote_flip_rate_sd": 0.025388931361831242
+ },
+ "Token Size & Fragmentation": {
+  "norm_importance_mean": 0.003954436939485435,
+  "norm_importance_sd": 0.0027794984025189744,
+  "norm_importance_ci95": 0.0019881952384165876,
+  "vote_flip_rate_mean": 0.0,
+  "vote_flip_rate_sd": 0.0
+ },
+ "Signature Verification Time": {
+  "norm_importance_mean": 0.00069732165001563,
+  "norm_importance_sd": 0.0002858612498674447,
+  "norm_importance_ci95": 0.00020447861215505342,
+  "vote_flip_rate_mean": 0.00037037037037037035,
+  "vote_flip_rate_sd": 0.0006261097448447391
+ }
+}

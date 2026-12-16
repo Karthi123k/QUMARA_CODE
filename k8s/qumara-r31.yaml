@@ -1,0 +1,199 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: qumara-r31
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qumara-control
+  namespace: qumara-r31
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: qumara-control
+  template:
+    metadata:
+      labels:
+        app: qumara-control
+    spec:
+      containers:
+      - name: control
+        image: qumara-r31:1.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ROLE
+          value: control
+        - name: CONTROLLER_KEY
+          valueFrom:
+            secretKeyRef:
+              name: qumara-keys
+              key: controller
+        - name: ADMIN_KEY
+          valueFrom:
+            secretKeyRef:
+              name: qumara-keys
+              key: admin
+        resources:
+          requests:
+            cpu: 500m
+            memory: 128Mi
+          limits:
+            cpu: "1"
+            memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qumara-control
+  namespace: qumara-r31
+spec:
+  selector:
+    app: qumara-control
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qumara-backend
+  namespace: qumara-r31
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: qumara-backend
+  template:
+    metadata:
+      labels:
+        app: qumara-backend
+    spec:
+      containers:
+      - name: backend
+        image: qumara-r31:1.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ROLE
+          value: backend
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CONTROL_URL
+          value: http://qumara-control:8080
+        resources:
+          requests:
+            cpu: 500m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        volumeMounts:
+        - name: keys
+          mountPath: /keys
+      volumes:
+      - name: keys
+        configMap:
+          name: qumara-pubkeys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qumara-backend
+  namespace: qumara-r31
+spec:
+  selector:
+    app: qumara-backend
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qumara-gateway
+  namespace: qumara-r31
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: qumara-gateway
+  template:
+    metadata:
+      labels:
+        app: qumara-gateway
+    spec:
+      containers:
+      - name: gateway
+        image: qumara-r31:1.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ROLE
+          value: gateway
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CONTROL_URL
+          value: http://qumara-control:8080
+        - name: BACKEND_URL
+          value: http://qumara-backend:8080
+        resources:
+          requests:
+            cpu: 500m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        volumeMounts:
+        - name: keys
+          mountPath: /keys
+      volumes:
+      - name: keys
+        configMap:
+          name: qumara-pubkeys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qumara-gateway
+  namespace: qumara-r31
+spec:
+  selector:
+    app: qumara-gateway
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: qumara-ingress
+  namespace: qumara-r31
+spec:
+  ingressClassName: traefik
+  rules:
+  - http:
+      paths:
+      - path: /qg
+        pathType: Prefix
+        backend:
+          service:
+            name: qumara-gateway
+            port:
+              number: 8080
+      - path: /qc
+        pathType: Prefix
+        backend:
+          service:
+            name: qumara-control
+            port:
+              number: 8080

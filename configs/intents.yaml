@@ -1,0 +1,48 @@
+# Operator Intent Profiles & Fixed Evaluation AQS Weights (Manuscript Section 3.3, Table 3 & Section 4.4, Eq. 15)
+threat_elevation:
+  forgery_fraction_threshold: 0.01
+  min_requests_per_window: 50
+  hold_window_seconds: 5.0
+  elevated_nist_floor: 3
+
+intents:
+  normal:
+    index: 0
+    display_name: "Normal Intent"
+    admin_security_floor: 1
+    weights:
+      sec: 0.15
+      perf: 0.35
+      net: 0.25
+      avail: 0.15
+      switch: 0.10
+
+  sensitive:
+    index: 1
+    display_name: "Sensitive Intent"
+    admin_security_floor: 3
+    weights:
+      sec: 0.35
+      perf: 0.25
+      net: 0.15
+      avail: 0.15
+      switch: 0.10
+
+  high_risk:
+    index: 2
+    display_name: "High-Risk Intent"
+    admin_security_floor: 5
+    weights:
+      sec: 0.50
+      perf: 0.15
+      net: 0.10
+      avail: 0.15
+      switch: 0.10
+
+# Standardized fixed evaluation metric weights w_eval (Eq. 15) used identically across all intents & baselines
+evaluation_aqs_weights:
+  alpha_sec: 0.30
+  beta_perf: 0.25
+  kappa_net: 0.25
+  delta_avail: 0.10
+  mu_switch: 0.10

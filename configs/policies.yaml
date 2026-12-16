@@ -1,0 +1,85 @@
+# QuMARA Post-Quantum Authentication Policy Repository (Manuscript Section 4.1, Table 5)
+mtu_bytes: 1500
+ip_tcp_header_bytes: 40
+sla_threshold_ms: 25.0
+transition_grace_window_s: 5.0
+pod_sync_poll_interval_s: 0.25
+
+policies:
+  ML-DSA-44:
+    index: 0
+    standard: "NIST FIPS 204"
+    liboqs_mechanism: "ML-DSA-44"
+    nist_category: 2
+    signature_bytes: 2420
+    public_key_bytes: 1312
+    bearer_header_bytes: 3465
+    ethernet_frames: 3
+    verify_median_us: 18.3
+    verify_p95_us: 18.7
+    sign_mean_ms: 0.045
+
+  ML-DSA-65:
+    index: 1
+    standard: "NIST FIPS 204"
+    liboqs_mechanism: "ML-DSA-65"
+    nist_category: 3
+    signature_bytes: 3309
+    public_key_bytes: 1952
+    bearer_header_bytes: 4650
+    ethernet_frames: 4
+    verify_median_us: 28.8
+    verify_p95_us: 29.3
+    sign_mean_ms: 0.074
+
+  ML-DSA-87:
+    index: 2
+    standard: "NIST FIPS 204"
+    liboqs_mechanism: "ML-DSA-87"
+    nist_category: 5
+    signature_bytes: 4627
+    public_key_bytes: 2592
+    bearer_header_bytes: 6408
+    ethernet_frames: 5
+    verify_median_us: 44.5
+    verify_p95_us: 46.2
+    sign_mean_ms: 0.079
+
+  SLH-DSA-128s:
+    index: 3
+    standard: "NIST FIPS 205 (SPHINCS+-SHA2-128s-simple parameter set)"
+    liboqs_mechanism: "SPHINCS+-SHA2-128s-simple"
+    nist_category: 1
+    signature_bytes: 7856
+    public_key_bytes: 32
+    bearer_header_bytes: 10721
+    ethernet_frames: 8
+    verify_median_us: 138.1
+    verify_p95_us: 145.3
+    sign_mean_ms: 99.622
+
+  SLH-DSA-192s:
+    index: 4
+    standard: "NIST FIPS 205 (SPHINCS+-SHA2-192s-simple parameter set)"
+    liboqs_mechanism: "SPHINCS+-SHA2-192s-simple"
+    nist_category: 3
+    signature_bytes: 16224
+    public_key_bytes: 48
+    bearer_header_bytes: 21878
+    ethernet_frames: 15
+    verify_median_us: 236.3
+    verify_p95_us: 243.9
+    sign_mean_ms: 189.112
+
+  SLH-DSA-256s:
+    index: 5
+    standard: "NIST FIPS 205 (SPHINCS+-SHA2-256s-simple parameter set)"
+    liboqs_mechanism: "SPHINCS+-SHA2-256s-simple"
+    nist_category: 5
+    signature_bytes: 29792
+    public_key_bytes: 64
+    bearer_header_bytes: 39969
+    ethernet_frames: 28
+    verify_median_us: 327.4
+    verify_p95_us: 333.9
+    sign_mean_ms: 172.081

@@ -1,0 +1,13 @@
+# Prometheus Observability Overlay (Figure 1: 'Prometheus Telemetry' scraping /metrics at 1 s)
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./configs/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - auth-gateway
+      - policy-control
+    networks:
+      - qumara-net

@@ -1,0 +1,64 @@
+# Optional Prometheus Telemetry Server for Kubernetes namespace 'qumara-banking'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: qumara-banking
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 1s
+      evaluation_interval: 1s
+    scrape_configs:
+      - job_name: "qumara-banking-microservices"
+        metrics_path: "/metrics"
+        static_configs:
+          - targets:
+              - "auth-gateway:8080"
+              - "policy-control:8080"
+              - "customer-service:8080"
+              - "account-service:8080"
+              - "transaction-service:8080"
+              - "payment-service:8080"
+              - "fraud-service:8080"
+              - "audit-service:8080"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: qumara-banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      containers:
+      - name: prometheus
+        image: prom/prometheus:v2.55.1
+        ports:
+        - containerPort: 9090
+        volumeMounts:
+        - name: config
+          mountPath: /etc/prometheus
+      volumes:
+      - name: config
+        configMap:
+          name: prometheus-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: qumara-banking
+spec:
+  selector:
+    app: prometheus
+  ports:
+  - port: 9090
+    targetPort: 9090

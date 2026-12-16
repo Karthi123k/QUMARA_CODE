@@ -1,0 +1,56 @@
+{
+ "ML-DSA-44": {
+  "sign_ms_mean": 0.045424979163044554,
+  "n": 48,
+  "signature_bytes": 2420,
+  "public_key_bytes": 1312,
+  "token_bytes": 3458,
+  "category": 2,
+  "mechanism": "ML-DSA-44"
+ },
+ "ML-DSA-65": {
+  "sign_ms_mean": 0.07360570833725433,
+  "n": 48,
+  "signature_bytes": 3309,
+  "public_key_bytes": 1952,
+  "token_bytes": 4643,
+  "category": 3,
+  "mechanism": "ML-DSA-65"
+ },
+ "ML-DSA-87": {
+  "sign_ms_mean": 0.0785576874970199,
+  "n": 48,
+  "signature_bytes": 4627,
+  "public_key_bytes": 2592,
+  "token_bytes": 6401,
+  "category": 5,
+  "mechanism": "ML-DSA-87"
+ },
+ "SLH-DSA-128s": {
+  "sign_ms_mean": 99.62179162495015,
+  "n": 48,
+  "signature_bytes": 7856,
+  "public_key_bytes": 32,
+  "token_bytes": 10714,
+  "category": 1,
+  "mechanism": "SPHINCS+-SHA2-128s-simple"
+ },
+ "SLH-DSA-192s": {
+  "sign_ms_mean": 189.11179893750804,
+  "n": 48,
+  "signature_bytes": 16224,
+  "public_key_bytes": 48,
+  "token_bytes": 21871,
+  "category": 3,
+  "mechanism": "SPHINCS+-SHA2-192s-simple"
+ },
+ "SLH-DSA-256s": {
+  "sign_ms_mean": 172.0808913125135,
+  "n": 48,
+  "signature_bytes": 29792,
+  "public_key_bytes": 64,
+  "token_bytes": 39962,
+  "category": 5,
+  "mechanism": "SPHINCS+-SHA2-256s-simple"
+ }
+}

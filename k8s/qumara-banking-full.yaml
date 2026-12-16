@@ -1,0 +1,502 @@
+# Complete Figure 1 Cloud-Native Banking Microservice Mesh on Kubernetes (k3d / k3s)
+# Deploys all 8 Figure 1 services in namespace 'qumara-banking':
+#   1. policy-control       (Policy Repo, Policy Orchestrator & PQC JWT Issuer)
+#   2. auth-gateway         (Auth Gateway / Zero-Trust PQC Ingress Enforcement)
+#   3. customer-service     (Customer -> Account & Transaction)
+#   4. account-service      (Account -> Transaction & Payment)
+#   5. transaction-service  (Transaction -> Cache)
+#   6. payment-service      (Payment -> Fraud & Transaction)
+#   7. fraud-service        (Fraud -> Audit Logs)
+#   8. audit-service        (Audit Logs & Ephemeral Cache)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: qumara-banking
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: policy-control
+  namespace: qumara-banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: policy-control
+  template:
+    metadata:
+      labels:
+        app: policy-control
+    spec:
+      containers:
+      - name: policy-control
+        image: qumara-banking:3.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_ENTRY
+          value: auth
+        - name: CONTROLLER_KEY
+          valueFrom:
+            secretKeyRef:
+              name: qumara-keys
+              key: controller
+        - name: ADMIN_KEY
+          valueFrom:
+            secretKeyRef:
+              name: qumara-keys
+              key: admin
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: policy-control
+  namespace: qumara-banking
+spec:
+  selector:
+    app: policy-control
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-service
+  namespace: qumara-banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: audit-service
+  template:
+    metadata:
+      labels:
+        app: audit-service
+    spec:
+      containers:
+      - name: audit-service
+        image: qumara-banking:3.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_ENTRY
+          value: audit
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: audit-service
+  namespace: qumara-banking
+spec:
+  selector:
+    app: audit-service
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-service
+  namespace: qumara-banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fraud-service
+  template:
+    metadata:
+      labels:
+        app: fraud-service
+    spec:
+      containers:
+      - name: fraud-service
+        image: qumara-banking:3.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_ENTRY
+          value: fraud
+        - name: PUBKEYS
+          value: /keys/public_keys.json
+        - name: CONTROL_URL
+          value: http://policy-control:8080
+        - name: AUDIT_SERVICE_URL
+          value: http://audit-service:8080
+        volumeMounts:
+        - name: keys
+          mountPath: /keys
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+      volumes:
+      - name: keys
+        configMap:
+          name: qumara-pubkeys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraud-service
+  namespace: qumara-banking
+spec:
+  selector:
+    app: fraud-service
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transaction-service
+  namespace: qumara-banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: transaction-service
+  template:
+    metadata:
+      labels:
+        app: transaction-service
+    spec:
+      containers:
+      - name: transaction-service
+        image: qumara-banking:3.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_ENTRY
+          value: transaction
+        - name: PUBKEYS
+          value: /keys/public_keys.json
+        - name: CONTROL_URL
+          value: http://policy-control:8080
+        - name: AUDIT_SERVICE_URL
+          value: http://audit-service:8080
+        volumeMounts:
+        - name: keys
+          mountPath: /keys
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+      volumes:
+      - name: keys
+        configMap:
+          name: qumara-pubkeys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transaction-service
+  namespace: qumara-banking
+spec:
+  selector:
+    app: transaction-service
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: qumara-banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+      - name: payment-service
+        image: qumara-banking:3.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_ENTRY
+          value: payment
+        - name: PUBKEYS
+          value: /keys/public_keys.json
+        - name: CONTROL_URL
+          value: http://policy-control:8080
+        - name: FRAUD_SERVICE_URL
+          value: http://fraud-service:8080
+        - name: TRANSACTION_SERVICE_URL
+          value: http://transaction-service:8080
+        volumeMounts:
+        - name: keys
+          mountPath: /keys
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+      volumes:
+      - name: keys
+        configMap:
+          name: qumara-pubkeys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: qumara-banking
+spec:
+  selector:
+    app: payment-service
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-service
+  namespace: qumara-banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: account-service
+  template:
+    metadata:
+      labels:
+        app: account-service
+    spec:
+      containers:
+      - name: account-service
+        image: qumara-banking:3.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_ENTRY
+          value: account
+        - name: PUBKEYS
+          value: /keys/public_keys.json
+        - name: CONTROL_URL
+          value: http://policy-control:8080
+        - name: TRANSACTION_SERVICE_URL
+          value: http://transaction-service:8080
+        - name: PAYMENT_SERVICE_URL
+          value: http://payment-service:8080
+        volumeMounts:
+        - name: keys
+          mountPath: /keys
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+      volumes:
+      - name: keys
+        configMap:
+          name: qumara-pubkeys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: account-service
+  namespace: qumara-banking
+spec:
+  selector:
+    app: account-service
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-service
+  namespace: qumara-banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: customer-service
+  template:
+    metadata:
+      labels:
+        app: customer-service
+    spec:
+      containers:
+      - name: customer-service
+        image: qumara-banking:3.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_ENTRY
+          value: customer
+        - name: PUBKEYS
+          value: /keys/public_keys.json
+        - name: CONTROL_URL
+          value: http://policy-control:8080
+        - name: ACCOUNT_SERVICE_URL
+          value: http://account-service:8080
+        - name: TRANSACTION_SERVICE_URL
+          value: http://transaction-service:8080
+        volumeMounts:
+        - name: keys
+          mountPath: /keys
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+      volumes:
+      - name: keys
+        configMap:
+          name: qumara-pubkeys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-service
+  namespace: qumara-banking
+spec:
+  selector:
+    app: customer-service
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-gateway
+  namespace: qumara-banking
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auth-gateway
+  template:
+    metadata:
+      labels:
+        app: auth-gateway
+    spec:
+      containers:
+      - name: auth-gateway
+        image: qumara-banking:3.1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_ENTRY
+          value: gateway
+        - name: PUBKEYS
+          value: /keys/public_keys.json
+        - name: CONTROL_URL
+          value: http://policy-control:8080
+        - name: CUSTOMER_SERVICE_URL
+          value: http://customer-service:8080
+        - name: ACCOUNT_SERVICE_URL
+          value: http://account-service:8080
+        - name: TRANSACTION_SERVICE_URL
+          value: http://transaction-service:8080
+        - name: PAYMENT_SERVICE_URL
+          value: http://payment-service:8080
+        - name: FRAUD_SERVICE_URL
+          value: http://fraud-service:8080
+        - name: AUDIT_SERVICE_URL
+          value: http://audit-service:8080
+        volumeMounts:
+        - name: keys
+          mountPath: /keys
+        resources:
+          requests:
+            cpu: 250m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+      volumes:
+      - name: keys
+        configMap:
+          name: qumara-pubkeys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-gateway
+  namespace: qumara-banking
+spec:
+  selector:
+    app: auth-gateway
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: qumara-banking-ingress
+  namespace: qumara-banking
+spec:
+  ingressClassName: traefik
+  rules:
+  - http:
+      paths:
+      - path: /banking/qg
+        pathType: Prefix
+        backend:
+          service:
+            name: auth-gateway
+            port:
+              number: 8080
+      - path: /banking/qc
+        pathType: Prefix
+        backend:
+          service:
+            name: policy-control
+            port:
+              number: 8080
+      - path: /banking/auth
+        pathType: Prefix
+        backend:
+          service:
+            name: policy-control
+            port:
+              number: 8080

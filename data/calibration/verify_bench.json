@@ -1,0 +1,56 @@
+{
+ "ML-DSA-44": {
+  "mechanism": "ML-DSA-44",
+  "category": 2,
+  "n": 2000,
+  "verify_ms_mean": 0.01846024049382322,
+  "verify_ms_median": 0.018306999663764145,
+  "verify_ms_p95": 0.018697000086831395,
+  "verify_ms_sd": 0.0010293718342034147
+ },
+ "ML-DSA-65": {
+  "mechanism": "ML-DSA-65",
+  "category": 3,
+  "n": 2000,
+  "verify_ms_mean": 0.028867943993645895,
+  "verify_ms_median": 0.02876800044759875,
+  "verify_ms_p95": 0.02929599941126071,
+  "verify_ms_sd": 0.0005404839446006858
+ },
+ "ML-DSA-87": {
+  "mechanism": "ML-DSA-87",
+  "category": 5,
+  "n": 2000,
+  "verify_ms_mean": 0.044725443003244436,
+  "verify_ms_median": 0.04449300013220636,
+  "verify_ms_p95": 0.046193000343919266,
+  "verify_ms_sd": 0.000861429917355244
+ },
+ "SLH-DSA-128s": {
+  "mechanism": "SPHINCS+-SHA2-128s-simple",
+  "category": 1,
+  "n": 2000,
+  "verify_ms_mean": 0.13857853099261774,
+  "verify_ms_median": 0.13813500027026748,
+  "verify_ms_p95": 0.14527300027111778,
+  "verify_ms_sd": 0.00503778660584621
+ },
+ "SLH-DSA-192s": {
+  "mechanism": "SPHINCS+-SHA2-192s-simple",
+  "category": 3,
+  "n": 2000,
+  "verify_ms_mean": 0.236116128993217,
+  "verify_ms_median": 0.2362710001762025,
+  "verify_ms_p95": 0.2439339996271883,
+  "verify_ms_sd": 0.004806610336257266
+ },
+ "SLH-DSA-256s": {
+  "mechanism": "SPHINCS+-SHA2-256s-simple",
+  "category": 5,
+  "n": 2000,
+  "verify_ms_mean": 0.3278531830155771,
+  "verify_ms_median": 0.32741899940447183,
+  "verify_ms_p95": 0.33385400001861854,
+  "verify_ms_sd": 0.005367157939588441
+ }
+}

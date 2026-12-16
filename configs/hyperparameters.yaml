@@ -1,0 +1,45 @@
+# Unified Reinforcement Learning Hyperparameters (Manuscript Section 5.2, Table 9)
+training:
+  total_steps: 1000000
+  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  episode_horizon_s: 90
+  optimizer: "Adam"
+  adam_eps: 1.0e-8
+  learning_rate: 3.0e-4
+  discount_gamma: 0.99
+  parallel_envs: 8
+  rollout_steps_per_env: 256
+  rollout_batch_size: 2048
+  minibatch_size: 512
+  update_epochs: 10
+  ppo_clip_ratio: 0.20
+  gae_lambda: 0.95
+  entropy_coef: 0.01
+  value_loss_coef: 0.50
+  max_grad_norm: 0.50
+  actor_hidden_layers: [256, 128]
+  critic_hidden_layers: [512, 256, 128]
+  activation: "ReLU + LayerNorm"
+  parameter_sharing: false
+  cpu_threads_per_worker: 1
+
+dqn_specific:
+  buffer_size: 50000
+  batch_size: 64
+  target_update_interval: 1000
+  exploration_fraction: 0.20
+  exploration_final_eps: 0.02
+
+a2c_specific:
+  n_steps: 16
+  parallel_envs: 8
+  gae_lambda: 0.95
+  ent_coef: 0.01
+
+hysteresis:
+  sliding_window_k: 10
+  sigma_multiplier_kappa: 2.0
+  critical_threshold: 0.80
+  moderate_threshold: 0.50
+  confidence_increment: 0.05
+  max_confidence: 0.90
